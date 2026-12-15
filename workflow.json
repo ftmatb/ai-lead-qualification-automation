@@ -1,0 +1,356 @@
+{
+  "name": "AI Lead Qualification & Follow-up Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_LEADS_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $now.toISO() }}",
+            "Name": "={{ $('Lead Form').item.json.Name }}",
+            "Email": "={{ $('Lead Form').item.json.Email }}",
+            "Phone": "={{ $('Lead Form').item.json.Phone }}",
+            "Message": "={{ $('Lead Form').item.json.Message }}",
+            "Classification": "={{ $json.classification }}",
+            "Reasoning": "={{ $json.reasoning }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Classification",
+              "displayName": "Classification",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reasoning",
+              "displayName": "Reasoning",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "d864b988-336c-492d-a493-9171bca080e7",
+      "name": "Save to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1120,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $('Code in JavaScript').item.json.email_subject }}",
+        "message": "={{ $('Code in JavaScript').item.json.email_body }}",
+        "options": {
+          "sendTo": "={{ $('Code in JavaScript').item.json.Email }}"
+        }
+      },
+      "id": "c3d1d863-25ae-48ac-9dee-867adf6a7daf",
+      "name": "Prepare Gmail Reply",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1344,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "qwen2.5:3b",
+          "mode": "list",
+          "cachedResultName": "qwen2.5:3b"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an AI lead qualification assistant for a German solar installation company.\n\nAnalyze the customer inquiry below.\n\nClassification rules:\nHot = Clear project, near-term timeline, or request for a quote.\nWarm = Interested but no clear timeline or buying decision.\nCold = No clear buying intention.\n\nCustomer name: {{ $('Lead Form').item.json.Name }}\nCustomer email: {{ $('Lead Form').item.json.Email }}\nCustomer phone: {{ $('Lead Form').item.json.Phone }}\nCustomer message: {{ $('Lead Form').item.json.Message }}\n\nWrite the email in correct, natural German.\nAddress the customer by their real name from above. Never use placeholders such as [Name] or [Your Name].\nSign the email with the text Ihr Solar-Team at the end. Do not use double quotation marks inside the email text.\nDo not promise a call, callback, appointment, time or price. Never use the words zurückrufen, anrufen or Termin. Only thank the customer for the inquiry, mention briefly what they asked for, and say the team will review it and reply by email soon.\nReturn ONLY a valid JSON object with these exact keys:\n{\n  \"classification\": \"Hot\",\n  \"reasoning\": \"Brief explanation\",\n  \"email_subject\": \"Professional email subject in German\",\n  \"email_body\": \"Professional and friendly reply in German\"\n}\n\nUse the appropriate classification. Do not invent prices, appointments, or promises. The email is a draft for human review."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.ollama",
+      "typeVersion": 1,
+      "position": [
+        544,
+        -224
+      ],
+      "id": "5034d7eb-2cf9-430b-894c-15ded8fe7e16",
+      "name": "AI Lead Analysis & Reply"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_FORM_RESPONSES_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Form responses 1"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        -224
+      ],
+      "id": "c542e121-34c3-4d59-88a5-0ee155f7e69c",
+      "name": "Google Sheets Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "87605f4b-b590-461b-ac5d-1b1e55a745d5",
+              "name": "Name",
+              "value": "={{ $json.Name }}",
+              "type": "string"
+            },
+            {
+              "id": "a30596f8-aba3-48be-917b-0efb1ce2f3b3",
+              "name": "Email",
+              "value": "={{ $json.Email }}",
+              "type": "string"
+            },
+            {
+              "id": "15ee408c-db6b-43f1-889d-fcbd7af687b8",
+              "name": "Message",
+              "value": "=   {{ $json[\"How can we help\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "40ed8f1d-00db-4be3-b1c6-0168290919cd",
+              "name": "Phone",
+              "value": "={{ $json.Phone }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        96,
+        -224
+      ],
+      "id": "bfa5bf44-5f59-446e-931f-271962809de6",
+      "name": "Lead Form"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map((item, i) => {\n  const raw = item.json.content || '';\n  const s = raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1);\n\n  let out = '', inStr = false, esc = false;\n  for (const ch of s) {\n    if (inStr) {\n      if (esc) { out += ch; esc = false; continue; }\n      if (ch === '\\\\') { out += ch; esc = true; continue; }\n      if (ch === '\"') { inStr = false; out += ch; continue; }\n      if (ch === '\\n') { out += '\\\\n'; continue; }\n      if (ch === '\\r') continue;\n      if (ch === '\\t') { out += '\\\\t'; continue; }\n    } else if (ch === '\"') {\n      inStr = true;\n    } else if (ch === '}') {\n      out = out.replace(/,\\s*$/, '');\n    }\n    out += ch;\n  }\n\n  let ai;\n  try {\n    ai = JSON.parse(out);\n  } catch (e) {\n    ai = {\n      classification: 'Review',\n      reasoning: 'The AI answer could not be read. Please review this lead manually.',\n      email_subject: 'Ihre Anfrage',\n      email_body: 'Vielen Dank für Ihre Anfrage. Unser Team prüft sie und antwortet Ihnen bald per E-Mail.\\n\\nIhr Solar-Team'\n    };\n  }\n\n  const lead = $('Lead Form').all()[i].json;\n  return { json: { ...ai, Name: lead.Name, Email: lead.Email, Phone: lead.Phone, Message: lead.Message } };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        -224
+      ],
+      "id": "76ce5e83-86ce-47ea-b044-047e5c0a19bd",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7dcd3c06-5df1-4398-876d-efe145d8b320",
+              "leftValue": "={{ $json.Email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "4762ffff-a7ea-4662-bdf0-49e10f919ae1",
+              "leftValue": "={{ $json.Name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        320,
+        -224
+      ],
+      "id": "7a50fd5b-4151-4c04-868c-04f88f2d78c2",
+      "name": "Filter"
+    }
+  ],
+  "connections": {
+    "Save to Sheet": {
+      "main": [
+        [
+          {
+            "node": "Prepare Gmail Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Lead Analysis & Reply": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Lead Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Form": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Save to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "AI Lead Analysis & Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "tags": []
+}
