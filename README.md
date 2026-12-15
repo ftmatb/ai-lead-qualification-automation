@@ -3,6 +3,9 @@
 A locally tested AI-assisted workflow that captures customer inquiries from a Google Form, classifies sales leads, stores their details, and prepares personalized email drafts for human review.
 
 > **Status:** Functional local prototype. Not production-ready or publicly hosted.
+>
+> <img width="1984" height="950" alt="image" src="https://github.com/user-attachments/assets/6608fccc-2cb9-4092-9b41-ecd45f76e915" />
+
 
 ## What it does
 
