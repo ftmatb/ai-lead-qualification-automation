@@ -56,8 +56,18 @@ The workflow requires:
 
 ## Project files
 
-The n8n workflow has been exported separately as JSON. Before publishing that export, review it for email addresses, sheet IDs, instance details, or other sensitive configuration. **Never commit credentials, OAuth client secrets, access tokens, or real customer information.**
+- `workflow.json`: the n8n workflow, with all credentials, sheet IDs and instance data removed.
 
+## How to import
+
+1. In n8n, create a new workflow, click the **three dots (⋯)**, and choose **Import from file**. Select `workflow.json`.
+2. Create your own two Google Sheets: one for the Form responses (linked to your Google Form) and one with a `Leads` tab (columns `Timestamp`, `Name`, `Email`, `Phone`, `Message`, `Classification`, `Reasoning`).
+3. In the **Google Sheets Trigger** node, select your own form-responses sheet. In the **Save to Sheet** node, select your own `Leads` sheet.
+4. Connect your own credentials: Google Sheets, Google Sheets Trigger, Gmail and Ollama. The file contains none.
+5. In the **Lead Form** node, check that the field names match your form's question titles. The inquiry field is read from a question named `How can we help`.
+6. Make sure Ollama is running with `qwen2.5:3b` installed, then run **Execute workflow** and submit a test entry in your form.
+
+**Never commit credentials, OAuth client secrets, access tokens, or real customer information.**
 ## Limitations and next steps
 
 - No public hosting or guaranteed uptime
